@@ -13,8 +13,6 @@ downloads](https://cranlogs.r-pkg.org/badges/grand-total/soiltestcorr?color=blue
 downloads](https://cranlogs.r-pkg.org/badges/last-month/soiltestcorr?color=blue)](https://r-pkg.org/pkg/soiltestcorr)
 <br/>
 
-[![AppVeyor build
-status](https://ci.appveyor.com/api/projects/status/github/adriancorrendo/soiltestcorr?branch=main&svg=true)](https://ci.appveyor.com/project/adriancorrendo/soiltestcorr)
 [![R-CMD-check](https://github.com/adriancorrendo/soiltestcorr/workflows/R-CMD-check/badge.svg)](https://github.com/adriancorrendo/soiltestcorr/actions)
 [![codecov](https://codecov.io/gh/adriancorrendo/soiltestcorr/branch/main/graph/badge.svg?token=OUH9NBPBXI)](https://app.codecov.io/gh/adriancorrendo/soiltestcorr)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.6636721.svg)](https://doi.org/10.5281/zenodo.6636721)

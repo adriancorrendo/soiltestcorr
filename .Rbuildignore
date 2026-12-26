@@ -7,7 +7,6 @@
 ^docs$
 ^pkgdown$
 ^styles$
-^appveyor\.yml$
 ^LICENSE\.md$
 ^README\.Rmd$
 ^cran-comments\.md$
