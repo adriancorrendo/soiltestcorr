@@ -140,7 +140,7 @@ quadratic_plateau(corr_df, STV, RY, tidy = FALSE)
 #> [1] 44.14905
 #> 
 #> $slope
-#> [1] 2.862648
+#> [1] 2.862649
 #> 
 #> $quadratic
 #> [1] -0.03919089
@@ -302,7 +302,7 @@ boot_qp %>% head(n = 5)
 # CSTV Confidence Interval
 quantile(boot_qp$CSTV, probs = c(0.025, 0.5, 0.975))
 #>     2.5%      50%    97.5% 
-#> 27.76841 36.71537 50.74843
+#> 27.76841 36.71537 50.74842
 
 # Plot
 boot_qp %>% 

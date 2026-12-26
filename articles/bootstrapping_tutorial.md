@@ -303,8 +303,6 @@ boot_qp <- boot_quadratic_plateau(data = dataframe_soils,
                                soil = soil)
 #> Error in minpack.lm::nlsLM(y ~ SS_QP(x, a, b, jp), data = test.data) : 
 #>   singular gradient matrix at initial parameter estimates
-#> Error in minpack.lm::nlsLM(y ~ SS_QP(x, a, b, jp), data = test.data) : 
-#>   singular gradient matrix at initial parameter estimates
 
 # CSTV Confidence Interval
 boot_qp_sum <- boot_qp %>% 
