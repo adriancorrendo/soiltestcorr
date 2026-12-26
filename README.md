@@ -67,6 +67,9 @@ devtools::install_github("adriancorrendo/soiltestcorr")
 
 [10. Bootstrapping](https://adriancorrendo.github.io/soiltestcorr/articles/bootstrapping_tutorial.html) <br/>
 
+[11. Average CSTV across models](https://adriancorrendo.github.io/soiltestcorr/articles/average_cstv_tutorial.html)
+<br/>
+
 
 # Description <br/>
 
@@ -381,6 +384,61 @@ Example of mitscherlich() output <br/>
 
 <img src="man/figures/README-unnamed-chunk-8-1.png" width="100%" />
 
+## 7. Average CSTV across models <br/>
+
+Different regression models fitted to the same data usually result in
+different CSTVs. Instead of selecting a single model, the
+`average_cstv()` function fits the linear-plateau, quadratic-plateau,
+and Mitscherlich models, and returns a weighted average of their CSTVs.
+By default, the weights are based on the AICc (Burnham and Anderson,
+2002), so models with more support from the data count more. All the
+CSTVs are estimated at the same relative yield `target`. <br/>
+
+<b> average_cstv() </b> <br/>
+
+Instructions <br/>
+
+1.  Load your data frame with soil test value (stv) and relative yield
+    (ry) data. <br/>
+
+2.  Specify the following arguments into the function -average_cstv()-:
+    <br/>
+
+(a). `data` (optional), <br/>
+
+(b). `stv` (soil test value) and `ry` (relative yield) columns or
+vectors, <br/>
+
+(c). `models` to average, at least two of “LP”, “QP”, and “MITS”
+(default: all three), <br/>
+
+(d). `target` of relative yield (default: 95%). With only “LP” and “QP”,
+use `target = NULL` to average their join points, <br/>
+
+(e). `weights` “AICc” -default-, “AIC”, “BIC”, or “equal” (simple
+average), <br/>
+
+(f). `plot` TRUE (produces a ggplot as main output) or FALSE -default-
+(no plot, only results as tibble or list), <br/>
+
+(g). `tidy` TRUE -default- (produces a tibble with results) or FALSE
+(store results as list, including a table by model), <br/>
+
+3.  Run and check results, including the CSTV of each model. The
+    Mitscherlich CSTV increases rapidly as the `target` gets close to
+    its asymptote. <br/>
+
+4.  Use `boot_average_cstv()` to obtain a confidence interval for the
+    average. <br/>
+
+Example of average_cstv() output <br/>
+
+``` r
+average_cstv(freitas1966, stv = STK, ry = RY, target = 90, plot = TRUE)
+```
+
+<img src="man/figures/README-average_cstv.png" width="100%" />
+
 <b> References </b> <br/>
 
 *Anderson, R. L., and Nelson, L. A. (1975). A Family of Models Involving
@@ -392,6 +450,10 @@ in Evaluating Response to Fertilizer Nutrients. Biometrics, 31(2),
 Quadratic-Plus-Plateau Models for Predicting Optimal Nitrogen Rate of
 Corn: A Comparison. Agron. J., 86: 191-195.
 10.2134/agronj1994.00021962008600010033x * <br/>
+
+*Burnham, K.P., and Anderson, D.R. (2002). Model Selection and
+Multimodel Inference: A Practical Information-Theoretic Approach. 2nd
+ed. Springer, New York. 10.1007/b97636 * <br/>
 
 *Cate, R.B. Jr., and Nelson, L.A., 1965. A rapid method for correlation
 of soil test analysis with plant response data. North Carolina Agric.
