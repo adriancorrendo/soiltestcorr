@@ -1,3 +1,31 @@
+# soiltestcorr 2.3.0
+
+1) `cate_nelson_1965()`: corrected the candidate cutoffs that are evaluated as possible CSTVs. **CSTV estimates may differ from previous versions.** The method itself (Cate & Nelson, 1965) is the same.
+  - Before: data were sorted by relative yield, and the candidates were the midpoints between neighboring rows. Those rows can be far apart in soil test value, so some candidates were arbitrary and some actual midpoints were never evaluated.
+  - Now: data are sorted by soil test value, and every midpoint between consecutive values is evaluated. The CSTV is still the candidate with the fewest points in the error quadrants (I and III). If several candidates tie, the lowest one is reported.
+  - Example: for `freitas1966` with `target = 90`, the CSTV changes from 48 to 46.5. The previous value was the midpoint between STK = 28 and STK = 68, two observations with similar RY (64.8 and 66.5%). The split actually falls between STK = 44 and STK = 49, with a midpoint of 46.5.
+  - Impact: for `freitas1966` and `data_test` with targets of 80, 85, 90, and 95%, the quadrant counts and R2 do not change, and the CSTV moves by 1.5 units at most. In other datasets, the new CSTV can also reduce the number of misclassified points (this occurred in 65 out of 150 simulated datasets with n = 25).
+  - `boot_cn_1965()` uses the same function, so its CSTV distributions may change as well.
+  - The function is also considerably faster.
+
+2) `mitscherlich()`: fixed an error when using `type = "asymptote 100 from 0"`.
+
+3) Plots: new arguments to change the style of the plots when `plot = TRUE`. The default style is the same as before.
+  - Data points, in all the functions: `point_shape`, `point_color`, `point_fill`, `point_alpha`, and `point_size`.
+  - Fitted line or curve, in `mod_alcc()`, `linear_plateau()`, `quadratic_plateau()`, and `mitscherlich()`: `line_color`, `line_type`, `line_width`, and `line_alpha`.
+  - In `cate_nelson_1965()` and `cate_nelson_1971()`, the point arguments (except `point_alpha` and `point_size`) accept one value for all the points, or two values: first for the points in the error quadrants (I and III), second for the points in quadrants II and IV.
+  - Fixed the Cate-Nelson plots when there are no points in the error quadrants: all points were shown with the style of the error quadrants.
+
+4) `average_cstv()`: new function to average the CSTV of the linear-plateau, quadratic-plateau, and Mitscherlich models fitted to the same data.
+  - The models are weighted by AICc (default), AIC, or BIC. A simple average is also available with `weights = "equal"`.
+  - All the CSTVs are estimated at the same relative yield `target`. For the plateau models, `target = NULL` averages the join points instead.
+  - `boot_average_cstv()`: bootstrapping function to obtain confidence intervals for the average.
+  - See the new tutorial "Average CSTV across models".
+
+####################
+PREVIOUS VERSIONS
+####################
+
 # soiltestcorr 2.2.1
 
 Updates of the new version:
@@ -7,10 +35,6 @@ Updates of the new version:
 2) Include the "quadratic" term estimate as an output of the quadratic_plateau() function. This term is useful to understand the curvature of the quadratic model.
 
 3) Fixing the names of the vignettes to display correctly on the CRAN website.
-
-####################
-PREVIOUS VERSIONS
-####################
 
 # soiltestcorr 2.2.0
 

@@ -15,7 +15,16 @@ quadratic_plateau(
   target = NULL,
   tidy = TRUE,
   plot = FALSE,
-  resid = FALSE
+  resid = FALSE,
+  point_shape = 21,
+  point_color = "black",
+  point_fill = "#e09f3e",
+  point_alpha = 0.75,
+  point_size = 3,
+  line_color = "grey15",
+  line_type = "solid",
+  line_width = 1,
+  line_alpha = 1
 )
 
 boot_quadratic_plateau(data, stv, ry, n = 1000, target = NULL, ...)
@@ -44,6 +53,24 @@ The target needs to be < plateau, otherwise, target = plateau.}
 \item{plot}{logical operator (TRUE/FALSE) to plot the quadratic-plateau model, Default: FALSE}
 
 \item{resid}{logical operator (TRUE/FALSE) to plot residuals analysis, Default: FALSE}
+
+\item{point_shape}{shape of the data points (only if plot = TRUE), as a number or name accepted by ggplot2 (see \code{vignette("ggplot2-specs")}). Default: 21 (filled circle)}
+
+\item{point_color}{color of the data points (only if plot = TRUE). For shapes 21 to 25, it is the color of the outline. Default: "black"}
+
+\item{point_fill}{fill color of the data points (only if plot = TRUE). It only applies to shapes 21 to 25. Default: "#e09f3e"}
+
+\item{point_alpha}{\code{numeric} value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75}
+
+\item{point_size}{\code{numeric} size of the data points (only if plot = TRUE). Default: 3}
+
+\item{line_color}{color of the fitted line (only if plot = TRUE). Default: "grey15"}
+
+\item{line_type}{type of the fitted line (only if plot = TRUE), e.g. "solid", "dashed", or "dotted". Default: "solid"}
+
+\item{line_width}{\code{numeric} width of the fitted line (only if plot = TRUE). Default: 1}
+
+\item{line_alpha}{\code{numeric} value from 0 (transparent) to 1 (opaque) for the fitted line (only if plot = TRUE). Default: 1}
 
 \item{n}{sample size for the bootstrapping Default: 500}
 

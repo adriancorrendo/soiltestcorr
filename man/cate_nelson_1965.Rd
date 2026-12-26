@@ -5,7 +5,19 @@
 \alias{boot_cn_1965}
 \title{Cate & Nelson quadrants analysis (graphical)}
 \usage{
-cate_nelson_1965(data = NULL, stv, ry, target, tidy = TRUE, plot = FALSE)
+cate_nelson_1965(
+  data = NULL,
+  stv,
+  ry,
+  target,
+  tidy = TRUE,
+  plot = FALSE,
+  point_shape = c(4, 16),
+  point_color = c("#800f2f", "#355070"),
+  point_fill = NULL,
+  point_alpha = 0.75,
+  point_size = 1.5
+)
 
 boot_cn_1965(data, ry, stv, target = 90, n = 5, ...)
 }
@@ -22,6 +34,19 @@ boot_cn_1965(data, ry, stv, target = 90, n = 5, ...)
 
 \item{plot}{logical operator (TRUE/FALSE) to decide the type of return. TRUE returns a ggplot,
 FALSE returns either a list (tidy == FALSE) or a tibble (tidy == TRUE).}
+
+\item{point_shape}{shape of the data points (only if plot = TRUE), as numbers or names accepted by ggplot2 (see \code{vignette("ggplot2-specs")}).
+One value for all the points, or two values: first for the points in the error quadrants (I and III, "negative"),
+second for the points in quadrants II and IV ("positive"). Default: c(4, 16)}
+
+\item{point_color}{color of the data points and of the quadrant labels (only if plot = TRUE). One or two values, as in \code{point_shape}. Default: c("#800f2f", "#355070")}
+
+\item{point_fill}{fill color of the data points (only if plot = TRUE). One or two values, as in \code{point_shape}.
+It only applies to shapes 21 to 25, so it also requires changing \code{point_shape}. Default: NULL (same as \code{point_color})}
+
+\item{point_alpha}{\code{numeric} value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75}
+
+\item{point_size}{\code{numeric} size of the data points (only if plot = TRUE). Default: 1.5}
 
 \item{n}{sample size for the bootstrapping Default: 500}
 
@@ -40,6 +65,11 @@ boot_cn_1965: bootstrapping function
 This function runs the quadrants analysis suggested by Cate and Nelson (1965)
 }
 \details{
+The CSTV is selected among the midpoints between consecutive soil test values, as the one
+with the fewest points in the error quadrants (I and III). If there are ties, the lowest
+midpoint is reported. Versions up to 2.2.1 obtained the midpoints after sorting the data by
+relative yield, so CSTV estimates may differ from those versions (see NEWS).
+
 See \href{https://adriancorrendo.github.io/soiltestcorr/articles/cate_nelson_1965_tutorial.html}{online-documentation} for additional details.
 }
 \note{

@@ -1,7 +1,7 @@
 Package: soiltestcorr
 Title: Soil Test Correlation and Calibration
-Version: 2.2.1
-Date: 2024-06-30
+Version: 2.3.0
+Date: 2026-12-26
 Authors@R: c(
     person(given = "Adrian A.", family = "Correndo",
              email = "acorrend@uoguelph.ca", role = c("aut", "cre", "cph"),comment = c(ORCID = "0000-0002-4172-289X")),

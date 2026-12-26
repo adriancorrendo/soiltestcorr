@@ -13,6 +13,15 @@
 #' @param plot logical operator (TRUE/FALSE) to decide the type of return. TRUE returns a ggplot,
 #' FALSE returns either a list (tidy == FALSE) or a data.frame (tidy == TRUE).
 #' @param object the "object" is the output data frame from approx with resid column
+#' @param point_shape shape of the data points (only if plot = TRUE), as a number or name accepted by ggplot2 (see `vignette("ggplot2-specs")`). Default: 21 (filled circle)
+#' @param point_color color of the data points (only if plot = TRUE). For shapes 21 to 25, it is the color of the outline. Default: "black"
+#' @param point_fill fill color of the data points (only if plot = TRUE). It only applies to shapes 21 to 25. Default: "#e09f3e"
+#' @param point_alpha `numeric` value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75
+#' @param point_size `numeric` size of the data points (only if plot = TRUE). Default: 3
+#' @param line_color color of the fitted curve (only if plot = TRUE). Default: "grey15"
+#' @param line_type type of the fitted curve (only if plot = TRUE), e.g. "solid", "dashed", or "dotted". Default: "solid"
+#' @param line_width `numeric` width of the fitted curve (only if plot = TRUE). Default: 1
+#' @param line_alpha `numeric` value from 0 (transparent) to 1 (opaque) for the fitted curve (only if plot = TRUE). Default: 1
 #' @param n sample size for the bootstrapping Default: 500
 #' @param ... when running bootstrapped samples, the `...` (open arguments) allows to add grouping variable/s (factor or character) Default: NULL  
 #' @rdname mod_alcc
@@ -58,7 +67,16 @@ mod_alcc <- function(data=NULL,
                      target, 
                      confidence = 0.95, 
                      tidy = TRUE,
-                     plot = FALSE
+                     plot = FALSE,
+                     point_shape = 21,
+                     point_color = "black",
+                     point_fill = "#e09f3e",
+                     point_alpha = 0.75,
+                     point_size = 3,
+                     line_color = "grey15",
+                     line_type = "solid",
+                     line_width = 1,
+                     line_alpha = 1
 ){
   
   if (missing(stv)) {
@@ -240,19 +258,20 @@ mod_alcc <- function(data=NULL,
   modalcc.ggplot <- datapoints %>% 
     ggplot2::ggplot(ggplot2::aes(x=STV, y=RY)) +
     # Data points
-    ggplot2::geom_point(shape = 21, size = 3, alpha = 0.75, fill = "#e09f3e") +
+    ggplot2::geom_point(shape = point_shape, color = point_color, fill = point_fill,
+                        alpha = point_alpha, size = point_size) +
     # Highlight potential leverage points >2xCSTV90
     { if (length(STV[STV > 2*cstv.90]) > 0)
       ggplot2::geom_point(data = datapoints %>% 
                             dplyr::filter(STV > 2*cstv.90),
                           aes(x=STV, y=RY, shape = ">2xCSTV90"), 
-                          col = "#CE1141", size = 3, alpha = 0.5) } +
+                          col = "#CE1141", size = point_size, alpha = 0.5) } +
     # Highlight potential leverage points >2xCSTV90
     { if (length(STV[STV > cstv.100]) > 0)
       ggplot2::geom_point(data = datapoints %>% 
                             dplyr::filter(STV > cstv.100),
                           aes(x=STV, y=RY, shape = ">CSTV100"), 
-                          col = "#CE1141", size = 3, alpha = 0.5) } +
+                          col = "#CE1141", size = point_size, alpha = 0.5) } +
     ggplot2::scale_shape_manual(name = "", values = c(15,8))+
     ggplot2::geom_rug(alpha = 0.2, length = ggplot2::unit(2, "pt")) +
     # RY target
@@ -265,7 +284,8 @@ mod_alcc <- function(data=NULL,
     geom_vline(xintercept = CSTV_upper, col = "grey25", linewidth = 0.25, linetype = "dotted")+
     # ALCC curve
     ggplot2::geom_path(data = curve, ggplot2::aes(x=fitted_STV,y=new_RY),
-                       color="grey15", linewidth = 1) +
+                       color = line_color, linetype = line_type,
+                       linewidth = line_width, alpha = line_alpha) +
     ggplot2::scale_y_continuous(limits = c(0, max(RY)),breaks=seq(0,max(RY)*2, 10)) +
     # Giving more flexibility to x scale
     ggplot2::scale_x_continuous(

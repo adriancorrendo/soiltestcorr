@@ -1,0 +1,120 @@
+---
+title: "Average CSTV across models"
+author: Adrian Correndo & Austin Pearce 
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Average CSTV across models}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width=6, 
+  fig.height=5
+)
+```
+
+<img src="../man/figures/soiltestcorr_logo.png" align="right" height="200" style="float:right; height:200px;"/>
+
+## Description
+
+Different models fitted to the same data usually result in different critical soil test values (CSTV), even when they fit the data about equally well. Instead of selecting a single model, `average_cstv()` fits the linear-plateau (`"LP"`), quadratic-plateau (`"QP"`), and Mitscherlich (`"MITS"`) models, and returns a weighted average of their CSTVs.
+
+By default, the weights are based on the corrected Akaike Information Criterion (AICc), so models with more support from the data count more (Burnham & Anderson, 2002):
+
+$$
+w_i = \frac{exp(-\Delta_i / 2)}{\sum exp(-\Delta / 2)}, \quad CSTV = \sum w_i \ CSTV_i
+$$
+
+where\
+`Δ` represents the difference in AICc between each model and the best one,\
+`w` the weight of each model.
+
+Two things to keep in mind:
+
+-   **All the CSTVs are estimated at the same relative yield `target`** (95% by default). For the plateau models, this is the `STVt` of `linear_plateau()` and `quadratic_plateau()`, not the join point. Averaging the join point of one model with the 95% of another would mix two different definitions of CSTV.
+
+-   `mod_alcc()` is not included. It models soil test value as a function of relative yield, so its AICc cannot be compared with the AICc of the models above.
+
+# Tutorial
+
+```{r setup}
+library(soiltestcorr)
+```
+
+Suggested packages
+
+```{r warning=FALSE, message=FALSE}
+# Install if needed 
+library(ggplot2) # Plots
+library(dplyr) # Data wrangling
+```
+
+## 1. Average CSTV
+
+```{r}
+average_cstv(freitas1966, stv = STK, ry = RY, target = 90)
+```
+
+Use `tidy = FALSE` to obtain a list with the results by model, including their goodness of fit.
+
+```{r}
+average_cstv(freitas1966, stv = STK, ry = RY, target = 90, tidy = FALSE)$models
+```
+
+## 2. Options
+
+### 2.1. Weights
+
+The `weights` could be based on `"AICc"`, `"AIC"`, or `"BIC"`. Use `"equal"` for a simple average.
+
+```{r}
+average_cstv(freitas1966, stv = STK, ry = RY, target = 90, weights = "equal")
+```
+
+### 2.2. Models
+
+Any combination of two or more models could be used. With only the plateau models, `target = NULL` averages their join points.
+
+```{r}
+average_cstv(freitas1966, stv = STK, ry = RY, models = c("LP", "QP"), target = NULL)
+```
+
+## 3. Targets close to the maximum yield
+
+Mitscherlich approaches its asymptote slowly, so its CSTV increases rapidly as the `target` gets close to it. Check the CSTV of each model before using the average.
+
+If the `target` is above the maximum of a model, the plateau models use their join point, and Mitscherlich is left out of the average. In both cases there is a warning.
+
+```{r warning=TRUE}
+average_cstv(freitas1966, stv = STK, ry = RY, target = 97)
+```
+
+## 4. Bootstrapping
+
+The function does not return a confidence interval for the average. We recommend `boot_average_cstv()`, which fits and weights the models again for each resample, so the interval also reflects the uncertainty about which model is best. Grouping variables can be added as additional arguments.
+
+```{r warning=FALSE, message=FALSE}
+set.seed(123)
+
+boot_avg <- boot_average_cstv(freitas1966, stv = STK, ry = RY, target = 90, 
+                              n = 200) # only 200 for sake of speed
+
+# CSTV Confidence Interval
+quantile(boot_avg$CSTV, probs = c(0.025, 0.5, 0.975))
+```
+
+## 5. Plot
+
+```{r warning=FALSE, message=FALSE}
+average_cstv(freitas1966, stv = STK, ry = RY, target = 90, plot = TRUE)
+```
+
+#### References
+
+*Burnham, K.P., and Anderson, D.R. (2002). Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach. 2nd ed. Springer, New York. 10.1007/b97636*
+
+*Miguez, F.E., and Poffenbarger, H. (2022). How can we estimate optimum fertilizer rates with accuracy and precision? Agric. Environ. Lett., 7, e20075. 10.1002/ael2.20075*

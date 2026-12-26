@@ -218,6 +218,14 @@ plt_alcc +
                      breaks = seq(20,100, by = 20))
 ```
 
+The style of the points and the fitted curve can be changed directly in the function.
+
+```{r warning=F, message=F}
+mod_alcc(data = corr_df, ry = RY, stv = STK, target = 95, plot = TRUE,
+         point_shape = 22, point_color = "grey25", point_fill = "steelblue", point_alpha = 0.6,
+         line_color = "firebrick", line_type = "longdash")
+```
+
 ### 3.2. SMA regression
 
 Behind the scenes, the `mod_alcc()` runs a Standardized Major Axis regression (SMA).

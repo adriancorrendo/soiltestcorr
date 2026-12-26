@@ -199,3 +199,22 @@ test_that("no error in fitting boot_mod_alcc() for the example dataset", {
   expect_false(inherits(boot_mod_alcc.test, "try-error"))
   
 })
+
+## 10 boot_mod_alcc results
+
+test_that("boot_mod_alcc() returns one CSTV per resample, by group", {
+  
+  dat <- rbind(data.frame(freitas1966, soil = "a"), data.frame(freitas1966, soil = "b"))
+  
+  set.seed(123)
+  boot <- suppressWarnings(boot_mod_alcc(dat, ry = RY, stv = STK, target = 90,
+                                         n = 20, soil = soil))
+  
+  expect_equal(nrow(boot), 40)
+  expect_equal(as.vector(table(boot$soil)), c(20, 20))
+  expect_true(all(is.finite(boot$CSTV)))
+  
+  fit <- suppressWarnings(mod_alcc(freitas1966, RY, STK, target = 90, confidence = 0.95))
+  expect_true(fit$CSTV > min(boot$CSTV) & fit$CSTV < max(boot$CSTV))
+  
+})

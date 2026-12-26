@@ -7,6 +7,14 @@
 #' @param tidy logical operator (TRUE/FALSE) to decide the type of return. TRUE returns a data.frame, FALSE returns a list. Default: TRUE.
 #' @param plot logical operator (TRUE/FALSE) to decide the type of return. TRUE returns a ggplot,
 #' FALSE returns either a list (tidy == FALSE) or a data.frame (tidy == TRUE). 
+#' @param point_shape shape of the data points (only if plot = TRUE), as numbers or names accepted by ggplot2 (see `vignette("ggplot2-specs")`).
+#' One value for all the points, or two values: first for the points in the error quadrants (I and III, "negative"), 
+#' second for the points in quadrants II and IV ("positive"). Default: c(4, 16)
+#' @param point_color color of the data points and of the quadrant labels (only if plot = TRUE). One or two values, as in `point_shape`. Default: c("#b7094c", "#2d6a4f")
+#' @param point_fill fill color of the data points (only if plot = TRUE). One or two values, as in `point_shape`. 
+#' It only applies to shapes 21 to 25, so it also requires changing `point_shape`. Default: NULL (same as `point_color`)
+#' @param point_alpha `numeric` value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75
+#' @param point_size `numeric` size of the data points (only if plot = TRUE). Default: 1.5
 #' @param n sample size for the bootstrapping Default: 500
 #' @param ... when running bootstrapped samples, the `...` (open arguments) allows to add grouping variable/s (factor or character) Default: NULL
 #' @rdname cate_nelson_1971
@@ -47,7 +55,12 @@
 #' @importFrom tidyr nest unnest expand_grid
 #' @importFrom purrr map possibly
 
-cate_nelson_1971 <- function(data=NULL, stv, ry, tidy = TRUE, plot = FALSE){
+cate_nelson_1971 <- function(data=NULL, stv, ry, tidy = TRUE, plot = FALSE,
+                             point_shape = c(4, 16),
+                             point_color = c("#b7094c", "#2d6a4f"),
+                             point_fill = NULL,
+                             point_alpha = 0.75,
+                             point_size = 1.5){
   
   if (missing(stv)) {
     stop("Please specify the variable name for soil test values using the `stv` argument")
@@ -178,14 +191,21 @@ cate_nelson_1971 <- function(data=NULL, stv, ry, tidy = TRUE, plot = FALSE){
   min.x <- min(dataset$x)
   min.y <- min(dataset$y)
   Quadrant_ <- dataset$Quadrant
+  # Styles are matched to the type of quadrant by name ("negative" or "positive")
+  point_shape <- quadrant_style(point_shape, "point_shape")
+  point_color <- quadrant_style(point_color, "point_color")
+  if (is.null(point_fill)) { point_fill <- point_color }
+  point_fill <- quadrant_style(point_fill, "point_fill")
   
   # ggplot
   cn71.ggplot <- 
     ggplot2::ggplot(data = dataset, ggplot2::aes(x=x, y=y))+
     ggplot2::geom_rug(alpha = 0.2, length = ggplot2::unit(2, "pt")) +
-    ggplot2::geom_point(aes(color = Quadrant_, shape = Quadrant_), alpha = 0.75)+
-    ggplot2::scale_shape_manual(name = "", values = c(4,16))+
-    ggplot2::scale_color_manual(name = "", values = c("#b7094c","#2d6a4f"))+
+    ggplot2::geom_point(aes(color = Quadrant_, shape = Quadrant_, fill = Quadrant_),
+                        alpha = point_alpha, size = point_size)+
+    ggplot2::scale_shape_manual(name = "", values = point_shape)+
+    ggplot2::scale_color_manual(name = "", values = point_color)+
+    ggplot2::scale_fill_manual(name = "", values = point_fill)+
     ggplot2::geom_vline(xintercept = CSTV, col = "dark red", linetype = "dashed")+
     ggplot2::geom_hline(yintercept = CRYV, col = "dark red", linetype = "dashed")+
     # CSTV
@@ -197,13 +217,13 @@ cate_nelson_1971 <- function(data=NULL, stv, ry, tidy = TRUE, plot = FALSE){
                       col = "grey25")+
     # Quadrants
     ggplot2::annotate(geom = "label", x = min.x+(max.x-min.x)*0.01, y =  min.y+(max.y-min.y)*0.99, 
-                      label = "I", size = 3, color = "#b7094c")+
+                      label = "I", size = 3, color = point_color[["negative"]])+
     ggplot2::annotate(geom = "label", x = min.x+(max.x-min.x)*0.99, y =  min.y+(max.y-min.y)*0.99, 
-                      label = "II", size = 3, color = "#2d6a4f")+
+                      label = "II", size = 3, color = point_color[["positive"]])+
     ggplot2::annotate(geom = "label", x = min.x+(max.x-min.x)*0.99, y =  min.y+(max.y-min.y)*0.01, 
-                      label = "III", size = 3, color = "#b7094c")+
+                      label = "III", size = 3, color = point_color[["negative"]])+
     ggplot2::annotate(geom = "label", x = min.x+(max.x-min.x)*0.01, y =  min.y+(max.y-min.y)*0.01, 
-                      label = "IV", size = 3, color = "#2d6a4f")+
+                      label = "IV", size = 3, color = point_color[["positive"]])+
     # Giving more flexibility to x scale
     ggplot2::scale_x_continuous(
       breaks = seq(0, max.x,

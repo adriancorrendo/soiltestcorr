@@ -227,6 +227,14 @@ plot_mit +
                      breaks = seq(0,220, by = 10))
 ```
 
+The style of the points and the fitted curve can be changed directly in the function.
+
+```{r warning=F, message=F}
+mitscherlich(data_3, STK, RY, plot = TRUE,
+             point_shape = 22, point_color = "grey25", point_fill = "steelblue", point_alpha = 0.6,
+             line_color = "firebrick", line_type = "longdash")
+```
+
 ### 4.3. Residuals
 
 Set the argument `resid = TRUE`.

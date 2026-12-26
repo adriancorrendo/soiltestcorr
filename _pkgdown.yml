@@ -40,6 +40,8 @@ navbar:
          href: articles/quadratic_plateau_tutorial.html
        - text: "Mistcherlich"
          href: articles/mitscherlich_tutorial.html
+       - text: "Average CSTV"
+         href: articles/average_cstv_tutorial.html
     
     more:
       icon: fa-plus

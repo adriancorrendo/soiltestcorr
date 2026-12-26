@@ -227,6 +227,14 @@ plot_lp +
                      breaks = seq(30,100, by = 10))
 ```
 
+The style of the points and the fitted line can be changed directly in the function.
+
+```{r warning=F, message=F}
+linear_plateau(data = data_3, STK, RY, plot = TRUE,
+               point_shape = 22, point_color = "grey25", point_fill = "steelblue", point_alpha = 0.6,
+               line_color = "firebrick", line_type = "longdash")
+```
+
 ### 4.3. Residuals
 
 Set argument `resid = TRUE`.

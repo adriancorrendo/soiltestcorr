@@ -241,4 +241,21 @@ test_that("no error in fitting mitscherlich() for the example dataset", {
   
 })
 
+# 13. Alternative names of each type
 
+test_that("mitscherlich() type names match their type number", {
+  
+  type_names <- list(c("no restriction", "free"),
+                     c("asymptote 100", "100"),
+                     c("asymptote 100 from 0", "fixed"))
+  
+  for (i in 1:3) {
+    ref <- mitscherlich(freitas1966, STK, RY, type = i, target = 90)
+    for (type_name in type_names[[i]]) {
+      expect_equal(mitscherlich(freitas1966, STK, RY, type = type_name, target = 90), ref)
+      expect_s3_class(mitscherlich(freitas1966, STK, RY, type = type_name,
+                                   target = 90, plot = TRUE), "ggplot")
+    }
+  }
+  
+})

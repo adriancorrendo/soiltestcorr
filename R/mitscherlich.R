@@ -19,6 +19,15 @@
 #' @param b selfstart arg. for b parameter (b = -X_intercept) Default: NULL
 #' @param c selfstart arg. for curvature parameter Default: NULL
 #' @param x selfstart vector. for model fit Default: NULL
+#' @param point_shape shape of the data points (only if plot = TRUE), as a number or name accepted by ggplot2 (see `vignette("ggplot2-specs")`). Default: 21 (filled circle)
+#' @param point_color color of the data points (only if plot = TRUE). For shapes 21 to 25, it is the color of the outline. Default: "black"
+#' @param point_fill fill color of the data points (only if plot = TRUE). It only applies to shapes 21 to 25. Default: "#e09f3e"
+#' @param point_alpha `numeric` value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75
+#' @param point_size `numeric` size of the data points (only if plot = TRUE). Default: 3
+#' @param line_color color of the fitted curve (only if plot = TRUE). Default: "grey15"
+#' @param line_type type of the fitted curve (only if plot = TRUE), e.g. "solid", "dashed", or "dotted". Default: "solid"
+#' @param line_width `numeric` width of the fitted curve (only if plot = TRUE). Default: 1
+#' @param line_alpha `numeric` value from 0 (transparent) to 1 (opaque) for the fitted curve (only if plot = TRUE). Default: 1
 #' @param n sample size for the bootstrapping Default: 500
 #' @param ... when running bootstrapped samples, the `...` (open arguments) allows to add grouping variable/s (factor or character) Default: NULL
 #' @rdname mitscherlich
@@ -94,7 +103,16 @@ mitscherlich <- function(data = NULL,
                          target = 95,
                          tidy = TRUE,
                          plot = FALSE,
-                         resid = FALSE
+                         resid = FALSE,
+                         point_shape = 21,
+                         point_color = "black",
+                         point_fill = "#e09f3e",
+                         point_alpha = 0.75,
+                         point_size = 3,
+                         line_color = "grey15",
+                         line_type = "solid",
+                         line_width = 1,
+                         line_alpha = 1
 ) {
   if (!(type %in% c(1,2,3,"no restriction", "free", "asymptote 100", "100", 
                     "asymptote 100 from 0", "fixed"))) {
@@ -202,7 +220,7 @@ mitscherlich <- function(data = NULL,
     a <- stats::coef(mitsmodel)[[1]] # Asymptote
   }
   if (type == "asymptote 100" | type == "100" | type == 2 | 
-      type == "asymptote 100 from zero" | type == "fixed" |  type == 3) {
+      type == "asymptote 100 from 0" | type == "fixed" |  type == 3) {
     a <- 100 # Asymptote = 100
   }
   # X_Intercept (b = - X_intercept)
@@ -255,7 +273,7 @@ mitscherlich <- function(data = NULL,
       data.frame(x = seq(minx, maxx, by = maxx/200)) %>%
       dplyr::mutate(y = mits_formula_2(x, b, c) ) }
   
-  if (type == "asymptote 100 from zero" | type == "fixed" |  type == 3) {
+  if (type == "asymptote 100 from 0" | type == "fixed" |  type == 3) {
     mits_line <-
       data.frame(x = seq(minx, maxx, by = maxx/200)) %>%
       dplyr::mutate(y = mits_formula_3(x, c) ) }
@@ -330,10 +348,12 @@ mitscherlich <- function(data = NULL,
       ggplot2::ggplot(ggplot2::aes(x, y)) +
       ggplot2::geom_rug(alpha = 0.2, length = ggplot2::unit(2, "pt")) +
       # Data points
-      ggplot2::geom_point(shape = 21, size = 3, alpha = 0.75, fill = "#e09f3e") +
+      ggplot2::geom_point(shape = point_shape, color = point_color, fill = point_fill,
+                          alpha = point_alpha, size = point_size) +
       # Mits Curve
       ggplot2::geom_path(data = mits_line, ggplot2::aes(x, y),
-                         color = "grey15", linewidth = 1) +
+                         color = line_color, linetype = line_type,
+                         linewidth = line_width, alpha = line_alpha) +
       # CSTV (if target defined)
       {
         if(!is.na(CSTV))

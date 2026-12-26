@@ -5,7 +5,18 @@
 \alias{boot_cn_1971}
 \title{Cate & Nelson quadrants analysis (statistical)}
 \usage{
-cate_nelson_1971(data = NULL, stv, ry, tidy = TRUE, plot = FALSE)
+cate_nelson_1971(
+  data = NULL,
+  stv,
+  ry,
+  tidy = TRUE,
+  plot = FALSE,
+  point_shape = c(4, 16),
+  point_color = c("#b7094c", "#2d6a4f"),
+  point_fill = NULL,
+  point_alpha = 0.75,
+  point_size = 1.5
+)
 
 boot_cn_1971(data, ry, stv, n = 5, ...)
 }
@@ -20,6 +31,19 @@ boot_cn_1971(data, ry, stv, n = 5, ...)
 
 \item{plot}{logical operator (TRUE/FALSE) to decide the type of return. TRUE returns a ggplot,
 FALSE returns either a list (tidy == FALSE) or a data.frame (tidy == TRUE).}
+
+\item{point_shape}{shape of the data points (only if plot = TRUE), as numbers or names accepted by ggplot2 (see \code{vignette("ggplot2-specs")}).
+One value for all the points, or two values: first for the points in the error quadrants (I and III, "negative"),
+second for the points in quadrants II and IV ("positive"). Default: c(4, 16)}
+
+\item{point_color}{color of the data points and of the quadrant labels (only if plot = TRUE). One or two values, as in \code{point_shape}. Default: c("#b7094c", "#2d6a4f")}
+
+\item{point_fill}{fill color of the data points (only if plot = TRUE). One or two values, as in \code{point_shape}.
+It only applies to shapes 21 to 25, so it also requires changing \code{point_shape}. Default: NULL (same as \code{point_color})}
+
+\item{point_alpha}{\code{numeric} value from 0 (transparent) to 1 (opaque) for the data points (only if plot = TRUE). Default: 0.75}
+
+\item{point_size}{\code{numeric} size of the data points (only if plot = TRUE). Default: 1.5}
 
 \item{n}{sample size for the bootstrapping Default: 500}
 
